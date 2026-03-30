@@ -295,13 +295,13 @@ export default function WorkspacePage() {
   }
 
   return (
-    <div className="glass-page min-h-screen">
+    <div className="bg-ambient min-h-screen">
       {/* Header - 统一导航栏 */}
       <Navbar />
 
       {/* Main Content */}
       <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="mb-8 pb-6 border-b border-[var(--glass-stroke-base)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-[var(--glass-text-primary)] mb-2">{t('title')}</h1>
             <p className="text-[var(--glass-text-secondary)]">{t('subtitle')}</p>
@@ -343,11 +343,11 @@ export default function WorkspacePage() {
           {/* New Project Card */}
           <div
             onClick={() => openCreateModal()}
-            className="glass-surface p-6 cursor-pointer group flex items-center justify-center bg-gradient-to-br from-blue-500/5 via-cyan-500/5 to-blue-600/5 hover:from-blue-500/10 hover:via-cyan-500/10 hover:to-blue-600/10 transition-all duration-300"
+            className="glass-surface p-6 cursor-pointer group flex items-center justify-center border-dashed hover:border-[var(--glass-stroke-focus)] hover:bg-[var(--glass-tone-info-bg)]/20 transition-all duration-300"
           >
             <div className="flex flex-col items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 group-hover:scale-110 transition-all duration-300">
-                <AppIcon name="plus" className="w-6 h-6 text-white" />
+              <div className="w-12 h-12 rounded-xl bg-[var(--glass-tone-info-bg)] border border-[var(--glass-stroke-focus)] flex items-center justify-center group-hover:scale-105 transition-all duration-300">
+                <AppIcon name="plus" className="w-6 h-6 text-[var(--glass-accent-from)]" />
               </div>
               <span className="text-sm font-medium text-[var(--glass-text-secondary)] group-hover:text-[var(--glass-text-primary)] transition-colors">{t('newProject')}</span>
             </div>
@@ -368,10 +368,10 @@ export default function WorkspacePage() {
               <Link
                 key={project.id}
                 href={{ pathname: `/workspace/${project.id}` }}
-                className="glass-surface cursor-pointer relative group block hover:border-[var(--glass-tone-info-fg)]/40 transition-all duration-300 overflow-hidden"
+                className="glass-surface cursor-pointer relative group block hover:border-[var(--glass-stroke-focus)] transition-all duration-300 overflow-hidden"
               >
                 {/* 悬停光效 */}
-                <div className="absolute inset-0 rounded-[inherit] bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                <div className="absolute inset-0 rounded-[inherit] bg-gradient-to-br from-[var(--glass-accent-from)]/4 to-[var(--glass-accent-to)]/4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
                 <div className="p-5 relative z-10">
                   {/* 操作按钮 */}
@@ -406,7 +406,7 @@ export default function WorkspacePage() {
                   </div>
 
                   {/* 标题 */}
-                  <h3 className="text-lg font-bold text-[var(--glass-text-primary)] mb-2 line-clamp-2 pr-20 group-hover:text-[var(--glass-tone-info-fg)] transition-colors">
+                  <h3 className="text-base font-semibold text-[var(--glass-text-primary)] mb-2 line-clamp-2 pr-20 group-hover:text-[var(--glass-accent-from)] transition-colors">
                     {project.name}
                   </h3>
 
@@ -425,23 +425,23 @@ export default function WorkspacePage() {
                     <div className="flex items-center gap-2 mb-3">
                       {/* 共享渐变定义 */}
                       <IconGradientDefs className="w-0 h-0 absolute" aria-hidden="true" />
-                      <AppIcon name="statsBarGradient" className="w-4 h-4 flex-shrink-0" />
-                      <div className="flex items-center gap-3 text-sm font-semibold bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent">
+                      <AppIcon name="statsBar" className="w-4 h-4 flex-shrink-0 text-[var(--glass-accent-from)]" />
+                      <div className="flex items-center gap-3 text-sm font-semibold text-[var(--glass-accent-from)]">
                         {project.stats.episodes > 0 && (
                           <span className="flex items-center gap-1" title={t('statsEpisodes')}>
-                            <AppIcon name="statsEpisodeGradient" className="w-3.5 h-3.5" />
+                            <AppIcon name="statsEpisodeGradient" className="w-3.5 h-3.5 text-[var(--glass-accent-from)]" />
                             {project.stats.episodes}
                           </span>
                         )}
                         {project.stats.images > 0 && (
                           <span className="flex items-center gap-1" title={t('statsImages')}>
-                            <AppIcon name="statsImageGradient" className="w-3.5 h-3.5" />
+                            <AppIcon name="statsImageGradient" className="w-3.5 h-3.5 text-[var(--glass-accent-from)]" />
                             {project.stats.images}
                           </span>
                         )}
                         {project.stats.videos > 0 && (
                           <span className="flex items-center gap-1" title={t('statsVideos')}>
-                            <AppIcon name="statsVideoGradient" className="w-3.5 h-3.5" />
+                            <AppIcon name="statsVideoGradient" className="w-3.5 h-3.5 text-[var(--glass-accent-from)]" />
                             {project.stats.videos}
                           </span>
                         )}

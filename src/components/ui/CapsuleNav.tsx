@@ -71,36 +71,27 @@ function NavItem({
                 onAuxClick={handleAuxClick}
                 disabled={disabled}
                 className={`
-                    relative flex min-h-[52px] items-center gap-1 px-6 pt-3.5 pb-4 transition-all duration-300 ease-out
+                    relative flex items-center gap-1.5 px-5 py-2.5 rounded-full transition-all duration-200
                     ${disabled
-                        ? 'cursor-not-allowed'
+                        ? 'cursor-not-allowed text-[var(--glass-text-tertiary)] opacity-60'
                         : active
-                            ? 'text-[var(--glass-tone-info-fg)]'
-                            : 'text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-primary)]'}
-                    ${!disabled && 'active:scale-[0.98]'}
+                            ? 'bg-[var(--glass-accent-from)] text-white shadow-[0_2px_8px_var(--glass-accent-shadow-soft)]'
+                            : 'text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-primary)] hover:bg-[var(--glass-bg-muted)]'}
+                    ${!disabled && 'active:scale-[0.97]'}
                 `}
             >
-                {disabled ? (
-                    <span className="text-base font-medium text-[var(--glass-text-tertiary)] opacity-80">
-                        {label}
-                    </span>
-                ) : (
-                    <span className="text-base font-semibold">{label}</span>
-                )}
-                {/* 底部指示条 */}
-                <span className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 h-[3px] rounded-full transition-all duration-300 ease-out
-                    ${active
-                        ? 'w-6 bg-gradient-to-r from-[var(--glass-accent-from)] to-[var(--glass-accent-to)] shadow-[0_2px_8px_var(--glass-accent-shadow-soft)]'
-                        : 'w-0 bg-transparent'
-                    }`}
-                />
+                <span className={`text-sm font-semibold ${disabled ? 'opacity-80' : ''}`}>
+                    {label}
+                </span>
                 {status === 'ready' && !disabled && (
-                    <span className={`absolute top-2 right-2 w-1.5 h-1.5 rounded-full transition-colors
-                        ${active ? 'bg-[var(--glass-tone-info-fg)]' : 'bg-[var(--glass-tone-success-fg)]'}`}
+                    <span className={`ml-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors
+                        ${active ? 'bg-white/70' : 'bg-[var(--glass-tone-success-fg)]'}`}
                     />
                 )}
                 {status === 'processing' && !disabled && (
-                    <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[var(--glass-accent-from)] animate-pulse" />
+                    <span className={`ml-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0 animate-pulse
+                        ${active ? 'bg-white/70' : 'bg-[var(--glass-accent-from)]'}`}
+                    />
                 )}
             </button>
             {disabled && disabledLabel && (
@@ -134,16 +125,7 @@ export function CapsuleNav({ items, activeId, onItemClick, projectId, episodeId 
 
     return (
         <nav className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-fadeInDown">
-            <div
-                className="flex rounded-full px-2 py-1"
-                style={{
-                    background: 'rgba(255,255,255,0.55)',
-                    backdropFilter: 'blur(24px) saturate(1.6)',
-                    WebkitBackdropFilter: 'blur(24px) saturate(1.6)',
-                    border: '1px solid rgba(255,255,255,0.45)',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.06), 0 1.5px 6px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.7)',
-                }}
-            >
+            <div className="flex glass-surface-nav px-1.5 py-1.5">
                 {items.map((item) => (
                     <NavItem
                         key={item.id}

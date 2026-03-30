@@ -25,15 +25,7 @@ export default function Home() {
   if (status !== 'unauthenticated') {
     return (
       <div className="glass-page min-h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <Image
-            src="/logo-small.png?v=1"
-            alt="waoowaoo"
-            width={80}
-            height={80}
-            className="animate-pulse"
-          />
-        </div>
+        {/* Logo hidden */}
       </div>
     )
   }
@@ -45,9 +37,20 @@ export default function Home() {
         <Navbar />
       </div>
 
-      {/* Background */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(1200px_600px_at_80%_-10%,rgba(138,170,255,0.12),transparent),radial-gradient(900px_500px_at_0%_100%,rgba(148,163,184,0.16),transparent)]"></div>
+      {/* Background — cinematic ambient glow */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* Primary violet spotlight — top right */}
+        <div className="absolute top-[-15%] right-[5%] w-[900px] h-[700px] rounded-full"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(79,53,224,0.15) 0%, transparent 68%)' }} />
+        {/* Secondary glow — bottom left */}
+        <div className="absolute bottom-[-10%] left-[-8%] w-[700px] h-[600px] rounded-full"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(120,96,245,0.11) 0%, transparent 65%)' }} />
+        {/* Subtle center accent */}
+        <div className="absolute top-[40%] left-[35%] w-[500px] h-[400px] rounded-full animate-pulse-slow"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(29,82,217,0.07) 0%, transparent 60%)' }} />
+        {/* Bottom right accent */}
+        <div className="absolute bottom-[10%] right-[-5%] w-[500px] h-[400px] rounded-full"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(107,82,255,0.09) 0%, transparent 60%)' }} />
       </div>
 
       <main className="relative z-10">
@@ -66,7 +69,7 @@ export default function Home() {
               <div className="flex flex-wrap gap-4 pt-4 animate-fade-in" style={{ animationDelay: '0.6s' }}>
                 <Link
                   href={{ pathname: '/auth/signup' }}
-                  className="glass-btn-base glass-btn-primary px-8 py-4 rounded-xl font-semibold transition-all duration-300"
+                  className="glass-btn-base glass-btn-primary px-8 py-4 font-semibold text-base transition-all duration-300"
                 >
                   {t('getStarted')}
                 </Link>
@@ -76,9 +79,9 @@ export default function Home() {
             <div className="relative h-[600px] hidden lg:flex items-center justify-center animate-scale-in" style={{ animationDuration: '1s' }}>
               <div className="relative w-full max-w-md aspect-square">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-[radial-gradient(circle,rgba(148,163,184,0.2),transparent_65%)] rounded-full blur-3xl opacity-70"></div>
-                <div className="absolute top-0 right-10 w-64 h-80 glass-surface rounded-3xl transform rotate-6 animate-float-delayed"></div>
-                <div className="absolute bottom-10 left-10 w-72 h-80 glass-surface-soft rounded-3xl transform -rotate-3 animate-float-slow"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-96 glass-surface-modal rounded-3xl overflow-hidden animate-float">
+                <div className="absolute top-0 right-10 w-64 h-80 glass-surface rounded-2xl transform rotate-6 animate-float-delayed"></div>
+                <div className="absolute bottom-10 left-10 w-72 h-80 glass-surface-soft rounded-2xl transform -rotate-3 animate-float-slow"></div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-96 glass-surface-modal rounded-2xl overflow-hidden animate-float">
                   <div className="p-6 h-full flex flex-col">
                     <div className="w-full h-48 bg-[var(--glass-bg-muted)] rounded-2xl mb-6 relative overflow-hidden group">
                       <div className="absolute inset-0 bg-[var(--glass-tone-info-bg)]/20 group-hover:bg-[var(--glass-tone-info-bg)]/35 transition-colors"></div>

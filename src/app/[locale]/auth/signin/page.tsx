@@ -47,7 +47,9 @@ export default function SignIn() {
       <Navbar />
       <div className="flex items-center justify-center px-4 py-12">
         <div className="max-w-md w-full">
-          <div className="glass-surface-modal p-8">
+          <div className="glass-surface-modal p-8 relative overflow-hidden">
+            {/* Accent stripe */}
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[var(--glass-accent-from)] to-[var(--glass-accent-to)]" />
             <div className="text-center mb-8">
               <h1 className="text-3xl font-bold text-[var(--glass-text-primary)] mb-2">
                 {t('welcomeBack')}

@@ -168,7 +168,7 @@ export default function NovelInputStage({
       )}
 
       {/* 主输入区域（含底部工具栏） */}
-      <div className="glass-surface-elevated overflow-hidden relative z-10">
+      <div className="glass-surface-elevated relative z-10">
         <div className="p-6 pb-0">
           {/* 字数统计 */}
           <div className="flex items-center justify-end mb-3">
