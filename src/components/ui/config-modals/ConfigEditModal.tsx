@@ -476,7 +476,7 @@ export function SettingsModal({
                                     value={videoModel}
                                     onModelChange={(v) => handleModelChange(v, normalVideoModels, 'video', onVideoModelChange)}
                                     capabilityFields={videoCapabilityFields}
-                                    placementMode="downward"
+                                    placementMode="auto"
                                     capabilityOverrides={selectedVideoOverrides}
                                     onCapabilityChange={(field, rawValue, sample) => {
                                         applyCapabilityOverride(videoModel, field, rawValue, sample)

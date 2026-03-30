@@ -44,52 +44,6 @@ export default function Navbar() {
       <nav className="glass-nav sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2">
-              <Link href={session ? buildAuthenticatedHomeTarget() : { pathname: '/' }} className="group">
-                {/* Logo hidden */}
-              </Link>
-              <button
-                type="button"
-                onClick={openModal}
-                disabled={!update}
-                className={`relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold tracking-[0.02em] transition-all ${update
-                  ? 'border-[var(--glass-tone-warning-fg)]/40 bg-[linear-gradient(135deg,var(--glass-tone-warning-bg),var(--glass-bg-surface-strong))] text-[var(--glass-tone-warning-fg)] shadow-[0_8px_24px_-16px_rgba(245,158,11,0.9)] hover:brightness-105'
-                  : 'border-[var(--glass-stroke-strong)] bg-[var(--glass-bg-surface-strong)] text-[var(--glass-text-secondary)] font-mono hover:border-[var(--glass-stroke-focus)] hover:text-[var(--glass-text-primary)] disabled:cursor-default'
-                  }`}
-                aria-label={tc('updateNotice.openDialog')}
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <AppIcon name="sparkles" className="h-3.5 w-3.5" />
-                  {tc('betaVersion', { version: currentVersion })}
-                  {update ? (
-                    <span className="relative inline-flex items-center">
-                      {shouldPulse ? <span className="absolute -inset-1.5 animate-ping rounded-full bg-[var(--glass-tone-warning-fg)] opacity-20" /> : null}
-                      <span className="relative inline-flex items-center gap-1 rounded-full bg-[var(--glass-tone-warning-fg)]/16 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em]">
-                        <AppIcon name="upload" className="h-3 w-3" />
-                        {tc('updateNotice.updateTag')}
-                      </span>
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleCheckUpdate()}
-                disabled={manualChecking}
-                className="rounded-full p-1.5 text-[var(--glass-text-tertiary)] hover:bg-[var(--glass-bg-muted)] hover:text-[var(--glass-text-secondary)] transition-colors disabled:opacity-40"
-                title={tc('updateNotice.checkUpdate')}
-              >
-                <AppIcon name="refresh" className={`h-3.5 w-3.5 ${manualChecking ? 'animate-spin' : ''}`} />
-              </button>
-              {checkMsg === 'upToDate' && !update && (
-                <span
-                  className="text-[11px] text-[var(--glass-tone-success-fg)] font-medium transition-opacity duration-1000"
-                  style={{ opacity: checkMsgFading ? 0 : 1 }}
-                >
-                  ✓ {tc('updateNotice.upToDate')}
-                </span>
-              )}
-            </div>
             <div className="flex items-center border-l border-[var(--glass-stroke-base)] pl-6 space-x-5">
               {/* Theme toggle */}
               <button
