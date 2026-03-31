@@ -155,7 +155,7 @@ export default function NovelInputStage({
     : null
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5">
+    <div className="max-w-4xl mx-auto space-y-5">
 
       {/* 当前编辑剧集提示 - 顶部居中醒目显示 */}
       {episodeName && (

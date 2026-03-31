@@ -14,16 +14,18 @@ export default function WorkspaceStageContent({
   currentStage,
 }: WorkspaceStageContentProps) {
   return (
-    <div key={currentStage} className="animate-page-enter">
-      {currentStage === 'config' && <ConfigStage />}
+    <div key={currentStage} className="animate-page-enter bg-[var(--glass-bg-canvas)] min-h-[calc(100vh-56px)]">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {currentStage === 'config' && <ConfigStage />}
 
-      {(currentStage === 'script' || currentStage === 'assets') && <ScriptStage />}
+        {(currentStage === 'script' || currentStage === 'assets') && <ScriptStage />}
 
-      {currentStage === 'storyboard' && <StoryboardStage />}
+        {currentStage === 'storyboard' && <StoryboardStage />}
 
-      {currentStage === 'videos' && <VideoStageRoute />}
+        {currentStage === 'videos' && <VideoStageRoute />}
 
-      {currentStage === 'voice' && <VoiceStageRoute />}
+        {currentStage === 'voice' && <VoiceStageRoute />}
+      </div>
     </div>
   )
 }

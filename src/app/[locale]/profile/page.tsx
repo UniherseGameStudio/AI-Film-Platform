@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
-import Navbar from '@/components/Navbar'
+import AppShell from '@/components/AppShell'
 import ApiConfigTab from './components/ApiConfigTab'
 import { AppIcon } from '@/components/ui/icons'
 import { useRouter } from '@/i18n/navigation'
@@ -23,20 +23,20 @@ export default function ProfilePage() {
 
   if (status === 'loading' || !session) {
     return (
-      <div className="glass-page flex min-h-screen items-center justify-center">
-        <div className="text-[var(--glass-text-secondary)]">{tc('loading')}</div>
-      </div>
+      <AppShell>
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="text-[var(--glass-text-secondary)]">{tc('loading')}</div>
+        </div>
+      </AppShell>
     )
   }
 
   const noBillingText = t('openSourceNoBilling')
 
   return (
-    <div className="glass-page min-h-screen">
-      <Navbar />
-
+    <AppShell>
       <main className="max-w-[1400px] mx-auto px-6 py-8">
-        <div className="flex gap-6 h-[calc(100vh-140px)]">
+        <div className="flex gap-6 h-[calc(100vh-80px)]">
 
           {/* 左侧侧边栏 */}
           <div className="w-64 flex-shrink-0">
@@ -106,7 +106,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-      </main >
-    </div >
+      </main>
+    </AppShell>
   )
 }

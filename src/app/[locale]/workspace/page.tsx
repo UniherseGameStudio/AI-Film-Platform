@@ -3,11 +3,11 @@ import { logError as _ulogError } from '@/lib/logging/core'
 import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
-import Navbar from '@/components/Navbar'
+import AppShell from '@/components/AppShell'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import TaskStatusInline from '@/components/task/TaskStatusInline'
 import { resolveTaskPresentationState } from '@/lib/task/presentation'
-import { AppIcon, IconGradientDefs } from '@/components/ui/icons'
+import { AppIcon } from '@/components/ui/icons'
 import { shouldGuideToModelSetup } from '@/lib/workspace/model-setup'
 import { Link, useRouter } from '@/i18n/navigation'
 import { apiFetch } from '@/lib/api-fetch'
@@ -288,79 +288,79 @@ export default function WorkspacePage() {
 
   if (status === 'loading' || !session) {
     return (
-      <div className="glass-page min-h-screen flex items-center justify-center">
-        <div className="text-[var(--glass-text-secondary)]">{tc('loading')}</div>
-      </div>
+      <AppShell>
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-[var(--glass-text-secondary)]">{tc('loading')}</div>
+        </div>
+      </AppShell>
     )
   }
 
   return (
-    <div className="bg-ambient min-h-screen">
-      {/* Header - 统一导航栏 */}
-      <Navbar />
-
-      {/* Main Content */}
-      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
-        <div className="mb-8 pb-6 border-b border-[var(--glass-stroke-base)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-[var(--glass-text-primary)] mb-2">{t('title')}</h1>
-            <p className="text-[var(--glass-text-secondary)]">{t('subtitle')}</p>
-          </div>
-
-          {/* 搜索框 */}
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder={t('searchPlaceholder')}
-              className="glass-input-base w-64 px-3 py-2"
-            />
-            <button
-              onClick={handleSearch}
-              className="glass-btn-base glass-btn-primary px-4 py-2"
-            >
-              {t('searchButton')}
-            </button>
-            {searchQuery && (
-              <button
-                onClick={() => {
-                  setSearchInput('')
-                  setSearchQuery('')
-                  setPagination(prev => ({ ...prev, page: 1 }))
-                }}
-                className="glass-btn-base glass-btn-secondary px-4 py-2"
-              >
-                {t('clearButton')}
-              </button>
+    <AppShell>
+      {/* Top bar */}
+      <header className="sticky top-0 z-30 bg-[var(--glass-bg-nav)] border-b border-[var(--glass-stroke-base)]">
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <h1 className="text-lg font-bold text-[var(--glass-text-primary)]">{t('title')}</h1>
+            {pagination.total > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--glass-accent-from)]/10 text-[var(--glass-accent-from)] border border-[var(--glass-accent-from)]/20">
+                {pagination.total}
+              </span>
             )}
           </div>
+
+          <div className="flex items-center gap-2">
+            {/* Search */}
+            <div className="flex items-center gap-1 bg-[var(--glass-bg-muted)] border border-[var(--glass-stroke-base)] rounded-lg px-3 py-2 focus-within:border-[var(--glass-stroke-focus)] focus-within:ring-2 focus-within:ring-[var(--glass-focus-ring)] transition-all">
+              <AppIcon name="search" className="w-4 h-4 text-[var(--glass-text-tertiary)] flex-shrink-0" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                placeholder={t('searchPlaceholder')}
+                className="bg-transparent outline-none text-sm text-[var(--glass-text-primary)] placeholder:text-[var(--glass-text-tertiary)] w-52"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => { setSearchInput(''); setSearchQuery(''); setPagination(prev => ({ ...prev, page: 1 })) }}
+                  className="text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-secondary)]"
+                >
+                  <AppIcon name="close" className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <button onClick={handleSearch} className="glass-btn-base glass-btn-soft px-3 py-2 text-sm">
+              {t('searchButton')}
+            </button>
+
+            {/* New project */}
+            <button
+              onClick={() => openCreateModal()}
+              className="glass-btn-base glass-btn-primary px-4 py-2 text-sm gap-2 ml-2"
+            >
+              <AppIcon name="plus" className="w-4 h-4" />
+              {t('newProject')}
+            </button>
+          </div>
         </div>
+      </header>
+
+      {/* Main content */}
+      <main className="max-w-[1400px] mx-auto px-6 lg:px-10 py-8">
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {/* New Project Card */}
-          <div
-            onClick={() => openCreateModal()}
-            className="glass-surface p-6 cursor-pointer group flex items-center justify-center border-dashed hover:border-[var(--glass-stroke-focus)] hover:bg-[var(--glass-tone-info-bg)]/20 transition-all duration-300"
-          >
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[var(--glass-tone-info-bg)] border border-[var(--glass-stroke-focus)] flex items-center justify-center group-hover:scale-105 transition-all duration-300">
-                <AppIcon name="plus" className="w-6 h-6 text-[var(--glass-accent-from)]" />
-              </div>
-              <span className="text-sm font-medium text-[var(--glass-text-secondary)] group-hover:text-[var(--glass-text-primary)] transition-colors">{t('newProject')}</span>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
 
           {/* Project Cards */}
           {loading ? (
-            // Loading skeleton
-            Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="glass-surface p-6 animate-pulse">
-                <div className="h-4 bg-[var(--glass-bg-muted)] rounded mb-3"></div>
-                <div className="h-3 bg-[var(--glass-bg-muted)] rounded mb-2"></div>
-                <div className="h-3 bg-[var(--glass-bg-muted)] rounded w-2/3"></div>
+            Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="glass-surface p-5 animate-pulse">
+                <div className="h-3 bg-[var(--glass-bg-muted)] rounded-full mb-3 w-2/3"></div>
+                <div className="h-2.5 bg-[var(--glass-bg-muted)] rounded-full mb-2"></div>
+                <div className="h-2.5 bg-[var(--glass-bg-muted)] rounded-full w-1/2"></div>
               </div>
             ))
           ) : (
@@ -368,100 +368,85 @@ export default function WorkspacePage() {
               <Link
                 key={project.id}
                 href={{ pathname: `/workspace/${project.id}` }}
-                className="glass-surface cursor-pointer relative group block hover:border-[var(--glass-stroke-focus)] transition-all duration-300 overflow-hidden"
+                className="group block relative overflow-hidden rounded-xl border border-[var(--glass-stroke-base)] bg-[var(--glass-bg-surface)] hover:border-[var(--glass-stroke-focus)] hover:shadow-[0_0_0_2px_var(--glass-focus-ring)] transition-all duration-200"
               >
-                {/* 悬停光效 */}
-                <div className="absolute inset-0 rounded-[inherit] bg-gradient-to-br from-[var(--glass-accent-from)]/4 to-[var(--glass-accent-to)]/4 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                {/* Accent top bar */}
+                <div className="h-1 w-full bg-gradient-to-r from-[var(--glass-accent-from)] to-[var(--glass-accent-to)] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                <div className="p-5 relative z-10">
-                  {/* 操作按钮 */}
-                  <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                    <button
-                      onClick={(e) => openEditModal(project, e)}
-                      className="glass-btn-base glass-btn-secondary p-2 rounded-lg transition-colors"
-                      title={t('editProject')}
-                    >
-                      <AppIcon name="editSquare" className="w-4 h-4 text-[var(--glass-tone-info-fg)]" />
-                    </button>
-                    <button
-                      onClick={(e) => openDeleteConfirm(project, e)}
-                      className="glass-btn-base glass-btn-secondary p-2 rounded-lg transition-colors"
-                      title={t('deleteProject')}
-                      disabled={deletingProjectId === project.id}
-                    >
-                      {deletingProjectId === project.id ? (
-                        <TaskStatusInline
-                          state={resolveTaskPresentationState({
-                            phase: 'processing',
-                            intent: 'process',
-                            resource: 'text',
-                            hasOutput: true,
-                          })}
-                          className="[&>span]:sr-only"
-                        />
-                      ) : (
-                        <AppIcon name="trash" className="w-4 h-4 text-[var(--glass-tone-danger-fg)]" />
-                      )}
-                    </button>
+                <div className="p-5">
+                  {/* Header row: title + actions */}
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <h3 className="text-[15px] font-semibold text-[var(--glass-text-primary)] line-clamp-2 leading-snug group-hover:text-[var(--glass-accent-from)] transition-colors flex-1">
+                      {project.name}
+                    </h3>
+                    <div className="flex gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => openEditModal(project, e)}
+                        className="w-7 h-7 flex items-center justify-center rounded-md text-[var(--glass-text-tertiary)] hover:text-[var(--glass-tone-info-fg)] hover:bg-[var(--glass-tone-info-bg)] transition-all"
+                        title={t('editProject')}
+                      >
+                        <AppIcon name="editSquare" className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => openDeleteConfirm(project, e)}
+                        className="w-7 h-7 flex items-center justify-center rounded-md text-[var(--glass-text-tertiary)] hover:text-[var(--glass-tone-danger-fg)] hover:bg-[var(--glass-tone-danger-bg)] transition-all"
+                        title={t('deleteProject')}
+                        disabled={deletingProjectId === project.id}
+                      >
+                        {deletingProjectId === project.id ? (
+                          <TaskStatusInline
+                            state={resolveTaskPresentationState({ phase: 'processing', intent: 'process', resource: 'text', hasOutput: true })}
+                            className="[&>span]:sr-only"
+                          />
+                        ) : (
+                          <AppIcon name="trash" className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
-                  {/* 标题 */}
-                  <h3 className="text-base font-semibold text-[var(--glass-text-primary)] mb-2 line-clamp-2 pr-20 group-hover:text-[var(--glass-accent-from)] transition-colors">
-                    {project.name}
-                  </h3>
-
-                  {/* 描述：优先用户描述，fallback 到第一集故事 */}
+                  {/* Description */}
                   {(project.description || project.stats?.firstEpisodePreview) && (
-                    <div className="flex items-start gap-2 mb-4">
-                      <AppIcon name="fileText" className="w-4 h-4 text-[var(--glass-text-tertiary)] mt-0.5 flex-shrink-0" />
-                      <p className="text-sm text-[var(--glass-text-secondary)] line-clamp-2 leading-relaxed">
-                        {project.description || project.stats?.firstEpisodePreview}
-                      </p>
-                    </div>
+                    <p className="text-xs text-[var(--glass-text-secondary)] line-clamp-2 leading-relaxed mb-4">
+                      {project.description || project.stats?.firstEpisodePreview}
+                    </p>
                   )}
 
-                  {/* 统计信息 - 整行统一渐变 */}
-                  {project.stats && (project.stats.episodes > 0 || project.stats.images > 0 || project.stats.videos > 0) ? (
-                    <div className="flex items-center gap-2 mb-3">
-                      {/* 共享渐变定义 */}
-                      <IconGradientDefs className="w-0 h-0 absolute" aria-hidden="true" />
-                      <AppIcon name="statsBar" className="w-4 h-4 flex-shrink-0 text-[var(--glass-accent-from)]" />
-                      <div className="flex items-center gap-3 text-sm font-semibold text-[var(--glass-accent-from)]">
-                        {project.stats.episodes > 0 && (
-                          <span className="flex items-center gap-1" title={t('statsEpisodes')}>
-                            <AppIcon name="statsEpisodeGradient" className="w-3.5 h-3.5 text-[var(--glass-accent-from)]" />
-                            {project.stats.episodes}
-                          </span>
-                        )}
-                        {project.stats.images > 0 && (
-                          <span className="flex items-center gap-1" title={t('statsImages')}>
-                            <AppIcon name="statsImageGradient" className="w-3.5 h-3.5 text-[var(--glass-accent-from)]" />
-                            {project.stats.images}
-                          </span>
-                        )}
-                        {project.stats.videos > 0 && (
-                          <span className="flex items-center gap-1" title={t('statsVideos')}>
-                            <AppIcon name="statsVideoGradient" className="w-3.5 h-3.5 text-[var(--glass-accent-from)]" />
-                            {project.stats.videos}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2.5 mb-3">
-                      <AppIcon name="statsBar" className="w-4 h-4 text-[var(--glass-text-tertiary)] flex-shrink-0" />
-                      <span className="text-xs text-[var(--glass-text-tertiary)]">{t('noContent')}</span>
-                    </div>
-                  )}
+                  {/* Stats pills */}
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {project.stats && project.stats.episodes > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--glass-tone-info-bg)] text-[var(--glass-tone-info-fg)]">
+                        <AppIcon name="statsBar" className="w-3 h-3" />
+                        {project.stats.episodes} {t('statsEpisodes')}
+                      </span>
+                    )}
+                    {project.stats && project.stats.images > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--glass-tone-success-bg)] text-[var(--glass-tone-success-fg)]">
+                        <AppIcon name="image" className="w-3 h-3" />
+                        {project.stats.images}
+                      </span>
+                    )}
+                    {project.stats && project.stats.videos > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--glass-tone-warning-bg)] text-[var(--glass-tone-warning-fg)]">
+                        <AppIcon name="video" className="w-3 h-3" />
+                        {project.stats.videos}
+                      </span>
+                    )}
+                    {(!project.stats || (project.stats.episodes === 0 && project.stats.images === 0 && project.stats.videos === 0)) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--glass-bg-muted)] text-[var(--glass-text-tertiary)]">
+                        {t('noContent')}
+                      </span>
+                    )}
+                  </div>
 
-                  {/* 底部信息 */}
-                  <div className="flex items-center justify-between text-[11px] text-[var(--glass-text-tertiary)]">
-                    <div className="flex items-center gap-1">
+                  {/* Footer */}
+                  <div className="flex items-center justify-between pt-3 border-t border-[var(--glass-stroke-soft)]">
+                    <span className="text-[11px] text-[var(--glass-text-tertiary)] flex items-center gap-1">
                       <AppIcon name="clock" className="w-3 h-3" />
                       {formatDate(project.updatedAt)}
-                    </div>
+                    </span>
                     {project.totalCost !== undefined && project.totalCost > 0 && (
-                      <span className="text-[11px] font-mono font-medium text-[var(--glass-text-secondary)]">
+                      <span className="text-[11px] font-mono font-semibold text-[var(--glass-accent-from)]">
                         {formatProjectCost(project.totalCost)}
                       </span>
                     )}
@@ -469,6 +454,20 @@ export default function WorkspacePage() {
                 </div>
               </Link>
             ))
+          )}
+
+          {/* New Project Card — always at end */}
+          {!loading && (
+            <button
+              type="button"
+              onClick={() => openCreateModal()}
+              className="group block relative overflow-hidden rounded-xl border-2 border-dashed border-[var(--glass-stroke-base)] hover:border-[var(--glass-accent-from)] bg-transparent hover:bg-[var(--glass-accent-from)]/[0.03] transition-all duration-200 cursor-pointer min-h-[140px] flex flex-col items-center justify-center gap-3"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[var(--glass-bg-muted)] group-hover:bg-[var(--glass-accent-from)]/10 border border-[var(--glass-stroke-base)] group-hover:border-[var(--glass-accent-from)]/30 flex items-center justify-center transition-all">
+                <AppIcon name="plus" className="w-5 h-5 text-[var(--glass-text-tertiary)] group-hover:text-[var(--glass-accent-from)] transition-colors" />
+              </div>
+              <span className="text-sm font-medium text-[var(--glass-text-tertiary)] group-hover:text-[var(--glass-accent-from)] transition-colors">{t('newProject')}</span>
+            </button>
           )}
         </div>
 
@@ -696,6 +695,6 @@ export default function WorkspacePage() {
         onConfirm={handleDeleteProject}
         onCancel={cancelDelete}
       />
-    </div>
+    </AppShell>
   )
 }

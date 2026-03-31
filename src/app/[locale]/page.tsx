@@ -1,100 +1,149 @@
 'use client'
 
 import { useEffect } from 'react'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import { useRouter } from '@/i18n/navigation'
-import Navbar from '@/components/Navbar'
+import LandingNav from '@/components/LandingNav'
 import { Link } from '@/i18n/navigation'
 import { buildAuthenticatedHomeTarget } from '@/lib/home/default-route'
+import { AppIcon } from '@/components/ui/icons'
 
 export default function Home() {
   const t = useTranslations('landing')
   const { data: session, status } = useSession()
   const router = useRouter()
 
-  // 已登录用户自动跳转到 home
   useEffect(() => {
     if (status === 'authenticated') {
       router.replace(buildAuthenticatedHomeTarget())
     }
   }, [status, router])
 
-  // session 加载中或已登录（即将跳转），不渲染落地页，避免闪烁
   if (status !== 'unauthenticated') {
     return (
-      <div className="glass-page min-h-screen flex items-center justify-center">
-        {/* Logo hidden */}
+      <div className="min-h-screen flex items-center justify-center bg-[var(--glass-bg-canvas)]">
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--glass-accent-from)] to-[var(--glass-accent-to)]" />
       </div>
     )
   }
 
   return (
-    <div className="glass-page min-h-screen overflow-hidden font-sans selection:bg-[var(--glass-tone-info-bg)]">
-      {/* Navbar */}
-      <div className="relative z-50">
-        <Navbar />
-      </div>
+    <div className="min-h-screen overflow-hidden bg-[var(--glass-bg-canvas)]">
+      <LandingNav />
 
-      {/* Background — cinematic ambient glow */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        {/* Primary violet spotlight — top right */}
-        <div className="absolute top-[-15%] right-[5%] w-[900px] h-[700px] rounded-full"
-          style={{ background: 'radial-gradient(ellipse at center, rgba(79,53,224,0.15) 0%, transparent 68%)' }} />
-        {/* Secondary glow — bottom left */}
-        <div className="absolute bottom-[-10%] left-[-8%] w-[700px] h-[600px] rounded-full"
-          style={{ background: 'radial-gradient(ellipse at center, rgba(120,96,245,0.11) 0%, transparent 65%)' }} />
-        {/* Subtle center accent */}
-        <div className="absolute top-[40%] left-[35%] w-[500px] h-[400px] rounded-full animate-pulse-slow"
-          style={{ background: 'radial-gradient(ellipse at center, rgba(29,82,217,0.07) 0%, transparent 60%)' }} />
-        {/* Bottom right accent */}
-        <div className="absolute bottom-[10%] right-[-5%] w-[500px] h-[400px] rounded-full"
-          style={{ background: 'radial-gradient(ellipse at center, rgba(107,82,255,0.09) 0%, transparent 60%)' }} />
+      {/* Ambient background */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute top-0 right-0 w-[800px] h-[600px] opacity-40"
+          style={{ background: 'radial-gradient(ellipse at 70% 20%, rgba(13,148,136,0.18) 0%, transparent 65%)' }} />
+        <div className="absolute bottom-0 left-0 w-[700px] h-[500px] opacity-30"
+          style={{ background: 'radial-gradient(ellipse at 30% 80%, rgba(16,185,129,0.14) 0%, transparent 60%)' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] opacity-20 animate-pulse-slow"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(20,184,166,0.10) 0%, transparent 65%)' }} />
       </div>
 
       <main className="relative z-10">
-        <section className="relative min-h-screen flex items-center justify-center -mt-16 px-4">
-          <div className="container mx-auto grid lg:grid-cols-2 gap-16 items-center">
-            <div className="text-left space-y-8 animate-slide-up" style={{ animationDuration: '0.8s' }}>
-              <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.1] animate-fade-in" style={{ animationDelay: '0.2s' }}>
-                <span className="block text-[var(--glass-text-primary)]">
-                  {t('title')}
-                </span>
-                <span className="text-[var(--glass-tone-info-fg)]">
+        {/* Hero */}
+        <section className="min-h-screen flex items-center justify-center px-6 pt-16">
+          <div className="max-w-6xl w-full mx-auto grid lg:grid-cols-2 gap-16 items-center">
+
+            {/* Left: Text */}
+            <div className="space-y-8 animate-slide-up">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--glass-accent-from)]/30 bg-[var(--glass-accent-from)]/[0.06] text-sm font-semibold text-[var(--glass-accent-from)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--glass-accent-from)] animate-pulse" />
+                AI-Powered Video Creation
+              </div>
+
+              <h1 className="text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08]">
+                <span className="block text-[var(--glass-text-primary)]">{t('title')}</span>
+                <span className="block mt-2 bg-gradient-to-r from-[var(--glass-accent-from)] to-[var(--glass-accent-to)] bg-clip-text text-transparent">
                   {t('subtitle')}
                 </span>
               </h1>
 
-              <div className="flex flex-wrap gap-4 pt-4 animate-fade-in" style={{ animationDelay: '0.6s' }}>
+              <p className="text-lg text-[var(--glass-text-secondary)] leading-relaxed max-w-lg">
+                {t('description')}
+              </p>
+
+              <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href={{ pathname: '/auth/signup' }}
-                  className="glass-btn-base glass-btn-primary px-8 py-4 font-semibold text-base transition-all duration-300"
+                  className="glass-btn-base glass-btn-primary px-7 py-3.5 text-base font-semibold gap-2"
                 >
                   {t('getStarted')}
+                  <AppIcon name="arrowRight" className="w-4 h-4" />
                 </Link>
+                <Link
+                  href={{ pathname: '/auth/signin' }}
+                  className="glass-btn-base glass-btn-secondary px-7 py-3.5 text-base"
+                >
+                  {t('signIn') || 'Sign In'}
+                </Link>
+              </div>
+
+              {/* Feature tags */}
+              <div className="flex flex-wrap gap-2 pt-2">
+                {['AI Storyboard', 'Auto Voiceover', 'Multi-Episode', 'Export Ready'].map(tag => (
+                  <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--glass-bg-muted)] border border-[var(--glass-stroke-soft)] text-[var(--glass-text-secondary)]">
+                    {tag}
+                  </span>
+                ))}
               </div>
             </div>
 
-            <div className="relative h-[600px] hidden lg:flex items-center justify-center animate-scale-in" style={{ animationDuration: '1s' }}>
-              <div className="relative w-full max-w-md aspect-square">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-[radial-gradient(circle,rgba(148,163,184,0.2),transparent_65%)] rounded-full blur-3xl opacity-70"></div>
-                <div className="absolute top-0 right-10 w-64 h-80 glass-surface rounded-2xl transform rotate-6 animate-float-delayed"></div>
-                <div className="absolute bottom-10 left-10 w-72 h-80 glass-surface-soft rounded-2xl transform -rotate-3 animate-float-slow"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-96 glass-surface-modal rounded-2xl overflow-hidden animate-float">
-                  <div className="p-6 h-full flex flex-col">
-                    <div className="w-full h-48 bg-[var(--glass-bg-muted)] rounded-2xl mb-6 relative overflow-hidden group">
-                      <div className="absolute inset-0 bg-[var(--glass-tone-info-bg)]/20 group-hover:bg-[var(--glass-tone-info-bg)]/35 transition-colors"></div>
-                      <div className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[var(--glass-bg-surface)]"></div>
-                      <div className="absolute bottom-4 left-4 w-12 h-12 rounded-lg bg-[var(--glass-bg-surface-strong)] rotate-12"></div>
+            {/* Right: Visual mockup */}
+            <div className="relative h-[580px] hidden lg:flex items-center justify-center">
+              {/* Background glow */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(13,148,136,0.08),transparent_70%)] rounded-3xl" />
+
+              {/* Floating card stack */}
+              <div className="relative w-full max-w-sm">
+                {/* Back card */}
+                <div className="absolute top-8 right-0 w-64 h-72 rounded-2xl border border-[var(--glass-stroke-base)] bg-[var(--glass-bg-surface)] transform rotate-3 animate-float-slow" />
+
+                {/* Middle card */}
+                <div className="absolute bottom-8 left-0 w-72 h-80 rounded-2xl border border-[var(--glass-stroke-base)] bg-[var(--glass-bg-surface-strong)] transform -rotate-2 animate-float-delayed" />
+
+                {/* Front card — main UI mockup */}
+                <div className="relative z-10 w-80 rounded-2xl border border-[var(--glass-stroke-base)] bg-[var(--glass-bg-surface-modal)] overflow-hidden animate-float">
+                  {/* Top bar mockup */}
+                  <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--glass-stroke-soft)] bg-[var(--glass-bg-nav)]">
+                    <div className="w-5 h-5 rounded bg-gradient-to-br from-[var(--glass-accent-from)] to-[var(--glass-accent-to)]" />
+                    <div className="flex-1 flex items-center gap-1.5">
+                      {['故事', '剧本', '分镜', '成片'].map((s, i) => (
+                        <div key={s} className={`h-5 px-2.5 rounded text-[9px] font-semibold flex items-center ${i === 2 ? 'bg-[var(--glass-accent-from)]/15 text-[var(--glass-accent-from)]' : 'text-[var(--glass-text-tertiary)]'}`}>
+                          {s}
+                        </div>
+                      ))}
                     </div>
-                    <div className="space-y-3">
-                      <div className="h-3 w-3/4 bg-[var(--glass-bg-muted)] rounded-full"></div>
-                      <div className="h-3 w-1/2 bg-[var(--glass-bg-muted)] rounded-full"></div>
-                      <div className="pt-4 flex gap-2">
-                        <div className="h-10 w-10 rounded-full bg-[var(--glass-bg-surface)] border border-[var(--glass-stroke-soft)]"></div>
-                        <div className="h-10 flex-1 rounded-full bg-[var(--glass-tone-info-bg)]/40 border border-[var(--glass-stroke-base)]"></div>
+                  </div>
+
+                  {/* Content mockup */}
+                  <div className="p-4 space-y-3">
+                    {/* Image grid */}
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        'from-slate-300 to-slate-400',
+                        'from-teal-200 to-teal-300',
+                        'from-emerald-200 to-emerald-300',
+                        'from-slate-200 to-slate-300',
+                        'from-cyan-200 to-cyan-300',
+                        'from-teal-300 to-emerald-300',
+                      ].map((g, i) => (
+                        <div key={i} className={`aspect-[3/4] rounded-lg bg-gradient-to-br ${g} dark:opacity-30 flex items-end p-1.5`}>
+                          <div className="h-1 w-full bg-white/40 rounded-full" />
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Action bar */}
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="flex items-center gap-2">
+                        <div className="h-6 w-16 rounded-md bg-[var(--glass-bg-muted)] border border-[var(--glass-stroke-soft)]" />
+                        <div className="h-6 w-12 rounded-md bg-[var(--glass-bg-muted)] border border-[var(--glass-stroke-soft)]" />
                       </div>
+                      <div className="h-7 w-24 rounded-lg bg-gradient-to-r from-[var(--glass-accent-from)] to-[var(--glass-accent-to)]" />
                     </div>
                   </div>
                 </div>

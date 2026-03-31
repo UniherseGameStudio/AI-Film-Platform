@@ -7,363 +7,326 @@ import { AppIcon } from '@/components/ui/icons'
 type StepStatus = 'empty' | 'active' | 'processing' | 'ready'
 
 interface NavItemData {
-    id: string
-    icon: string
-    label: string
-    status: StepStatus
-    href?: string  // 可选的链接地址
-    disabled?: boolean  // 是否禁用（开发中）
-    disabledLabel?: string  // 禁用时显示的提示文字
+  id: string
+  icon: string
+  label: string
+  status: StepStatus
+  href?: string
+  disabled?: boolean
+  disabledLabel?: string
 }
 
 interface CapsuleNavProps {
-    items: NavItemData[]
-    activeId: string
-    onItemClick: (id: string) => void
-    projectId?: string  // 用于构建链接
-    episodeId?: string  // 用于构建链接
+  items: NavItemData[]
+  activeId: string
+  onItemClick: (id: string) => void
+  projectId?: string
+  episodeId?: string
 }
 
-/**
- * NavItem - 胶囊导航单项
- * 支持左键点击切换、中键/Ctrl+点击在新标签页打开
- */
-function NavItem({
-    active,
-    onClick,
-    label,
-    status,
-    href,
-    disabled,
-    disabledLabel
-}: {
-    active: boolean
-    onClick: () => void
-    label: string
-    status: StepStatus
-    href?: string
-    disabled?: boolean
-    disabledLabel?: string
-}) {
-    const handleClick = (e: React.MouseEvent) => {
-        if (disabled) return
-        if (e.button === 1 || e.ctrlKey || e.metaKey) {
-            if (href) {
-                window.open(href, '_blank')
-            }
-            return
-        }
-        onClick()
-    }
-
-    const handleAuxClick = (e: React.MouseEvent) => {
-        if (disabled) return
-        if (e.button === 1 && href) {
-            e.preventDefault()
-            window.open(href, '_blank')
-        }
-    }
-
+function StepIndicator({ status, active, index }: { status: StepStatus; active: boolean; index: number }) {
+  if (active) {
     return (
-        <div className="relative group">
-            <button
-                onClick={handleClick}
-                onAuxClick={handleAuxClick}
-                disabled={disabled}
-                className={`
-                    relative flex items-center gap-1.5 px-5 py-2.5 rounded-full transition-all duration-200
-                    ${disabled
-                        ? 'cursor-not-allowed text-[var(--glass-text-tertiary)] opacity-60'
-                        : active
-                            ? 'bg-[var(--glass-accent-from)] text-white shadow-[0_2px_8px_var(--glass-accent-shadow-soft)]'
-                            : 'text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-primary)] hover:bg-[var(--glass-bg-muted)]'}
-                    ${!disabled && 'active:scale-[0.97]'}
-                `}
-            >
-                <span className={`text-sm font-semibold ${disabled ? 'opacity-80' : ''}`}>
-                    {label}
-                </span>
-                {status === 'ready' && !disabled && (
-                    <span className={`ml-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0 transition-colors
-                        ${active ? 'bg-white/70' : 'bg-[var(--glass-tone-success-fg)]'}`}
-                    />
-                )}
-                {status === 'processing' && !disabled && (
-                    <span className={`ml-0.5 w-1.5 h-1.5 rounded-full flex-shrink-0 animate-pulse
-                        ${active ? 'bg-white/70' : 'bg-[var(--glass-accent-from)]'}`}
-                    />
-                )}
-            </button>
-            {disabled && disabledLabel && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10">
-                    <div className="glass-surface-soft text-xs px-3 py-2 whitespace-nowrap text-[var(--glass-text-primary)]">
-                        {disabledLabel}
-                    </div>
-                    <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-[var(--glass-bg-surface-strong)] rotate-45 border-l border-t border-[var(--glass-stroke-base)]" />
-                </div>
-            )}
-        </div>
+      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-gradient-to-br from-[var(--glass-accent-from)] to-[var(--glass-accent-to)] text-white text-[10px] font-bold flex-shrink-0">
+        {index + 1}
+      </span>
     )
+  }
+  if (status === 'ready') {
+    return (
+      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[var(--glass-tone-success-bg)] border border-[var(--glass-tone-success-fg)]/30 flex-shrink-0">
+        <AppIcon name="check" className="w-3 h-3 text-[var(--glass-tone-success-fg)]" />
+      </span>
+    )
+  }
+  if (status === 'processing') {
+    return (
+      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[var(--glass-accent-from)]/15 border border-[var(--glass-accent-from)]/30 flex-shrink-0 animate-pulse">
+        <span className="w-1.5 h-1.5 rounded-full bg-[var(--glass-accent-from)]" />
+      </span>
+    )
+  }
+  return (
+    <span className="flex items-center justify-center w-5 h-5 rounded-full border border-[var(--glass-stroke-base)] text-[var(--glass-text-tertiary)] text-[10px] font-medium flex-shrink-0">
+      {index + 1}
+    </span>
+  )
 }
 
-
 /**
- * CapsuleNav - 胶囊形态悬浮导航
- * 支持中键和Ctrl+点击在新标签页打开
+ * CapsuleNav — horizontal stepper navigation embedded in workspace header
  */
 export function CapsuleNav({ items, activeId, onItemClick, projectId, episodeId }: CapsuleNavProps) {
-    // 构建每个导航项的链接地址
-    const buildHref = (stageId: string): string | undefined => {
-        if (!projectId) return undefined
-        const params = new URLSearchParams()
-        params.set('stage', stageId)
-        if (episodeId) {
-            params.set('episode', episodeId)
-        }
-        return `/workspace/${projectId}?${params.toString()}`
-    }
+  const buildHref = (stageId: string): string | undefined => {
+    if (!projectId) return undefined
+    const params = new URLSearchParams()
+    params.set('stage', stageId)
+    if (episodeId) params.set('episode', episodeId)
+    return `/workspace/${projectId}?${params.toString()}`
+  }
 
-    return (
-        <nav className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-fadeInDown">
-            <div className="flex glass-surface-nav px-1.5 py-1.5">
-                {items.map((item) => (
-                    <NavItem
-                        key={item.id}
-                        active={activeId === item.id}
-                        onClick={() => onItemClick(item.id)}
-                        label={item.label}
-                        status={item.status}
-                        href={buildHref(item.id)}
-                        disabled={item.disabled}
-                        disabledLabel={item.disabledLabel}
-                    />
-                ))}
+  return (
+    <nav className="flex items-center gap-0.5">
+      {items.map((item, index) => {
+        const active = activeId === item.id
+        const href = buildHref(item.id)
+
+        const handleClick = (e: React.MouseEvent) => {
+          if (item.disabled) return
+          if (e.button === 1 || e.ctrlKey || e.metaKey) {
+            if (href) window.open(href, '_blank')
+            return
+          }
+          onItemClick(item.id)
+        }
+
+        return (
+          <div key={item.id} className="flex items-center">
+            <div className="relative group">
+              <button
+                onClick={handleClick}
+                onAuxClick={(e) => {
+                  if (!item.disabled && e.button === 1 && href) {
+                    e.preventDefault()
+                    window.open(href, '_blank')
+                  }
+                }}
+                disabled={item.disabled}
+                className={`
+                  flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-150
+                  ${item.disabled
+                    ? 'cursor-not-allowed opacity-50'
+                    : active
+                      ? 'text-[var(--glass-accent-from)] bg-[var(--glass-accent-from)]/[0.08]'
+                      : 'text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-secondary)] hover:bg-[var(--glass-ghost-hover-bg)]'
+                  }
+                `}
+              >
+                <StepIndicator status={item.status} active={active} index={index} />
+                <span className={`text-sm font-semibold whitespace-nowrap ${active ? 'text-[var(--glass-accent-from)]' : ''}`}>
+                  {item.label}
+                </span>
+              </button>
+
+              {item.disabled && item.disabledLabel && (
+                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20">
+                  <div className="glass-surface-soft text-xs px-3 py-1.5 whitespace-nowrap text-[var(--glass-text-primary)]">
+                    {item.disabledLabel}
+                  </div>
+                </div>
+              )}
             </div>
-        </nav>
-    )
+
+            {/* Divider between steps */}
+            {index < items.length - 1 && (
+              <span className="w-4 h-px bg-[var(--glass-stroke-base)] mx-0.5 flex-shrink-0" />
+            )}
+          </div>
+        )
+      })}
+    </nav>
+  )
 }
 
 /**
- * EpisodeSelector - 剧集选择器
+ * EpisodeSelector — project + episode switcher in workspace header
  */
 interface Episode {
-    id: string
-    title: string
-    summary?: string
-    status?: {
-        story?: StepStatus
-        script?: StepStatus
-        visual?: StepStatus
-    }
+  id: string
+  title: string
+  summary?: string
+  status?: {
+    story?: StepStatus
+    script?: StepStatus
+    visual?: StepStatus
+  }
 }
 
 interface EpisodeSelectorProps {
-    episodes: Episode[]
-    currentId: string
-    onSelect: (id: string) => void
-    onAdd?: () => void
-    onRename?: (id: string, newName: string) => void
-    onDelete?: (id: string) => void
-    projectName?: string  // 项目名称，显示在左上角
+  episodes: Episode[]
+  currentId: string
+  onSelect: (id: string) => void
+  onAdd?: () => void
+  onRename?: (id: string, newName: string) => void
+  onDelete?: (id: string) => void
+  projectName?: string
 }
 
 export function EpisodeSelector({
-    episodes,
-    currentId,
-    onSelect,
-    onAdd,
-    onRename,
-    onDelete,
-    projectName
+  episodes,
+  currentId,
+  onSelect,
+  onAdd,
+  onRename,
+  onDelete,
+  projectName,
 }: EpisodeSelectorProps) {
-    const t = useTranslations('common')
-    const [isOpen, setIsOpen] = useState(false)
-    const [editingId, setEditingId] = useState<string | null>(null)
-    const [editingName, setEditingName] = useState('')
-    const [deletingId, setDeletingId] = useState<string | null>(null)
-    const currentEp = episodes.find(e => e.id === currentId) || episodes[0]
-    const menuRef = useRef<HTMLDivElement>(null)
+  const t = useTranslations('common')
+  const [isOpen, setIsOpen] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingName, setEditingName] = useState('')
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const currentEp = episodes.find(e => e.id === currentId) || episodes[0]
+  const menuRef = useRef<HTMLDivElement>(null)
 
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsOpen(false)
-            }
-        }
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
-    }, [])
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
-    if (!currentEp) return null
+  if (!currentEp) return null
 
-    return (
-        <div className="fixed top-20 left-6 z-[60]" ref={menuRef}>
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="glass-btn-base glass-btn-secondary flex items-center gap-3 px-4 py-3 transition-all group"
-                style={{ borderRadius: '1.5rem' }}
-            >
-                <div className="glass-surface-soft flex h-10 w-10 items-center justify-center rounded-xl text-xs font-bold text-[var(--glass-tone-info-fg)]">
-                    {t('episode')}
-                </div>
-                <div className="flex flex-col items-start text-left mr-2">
-                    <span className="text-sm font-bold text-[var(--glass-text-primary)] line-clamp-1 max-w-[160px]">
-                        {projectName || t('project')}
-                    </span>
-                    <span className="text-sm text-[var(--glass-text-secondary)] line-clamp-1 max-w-[160px]">
-                        {currentEp.title}
-                    </span>
-                </div>
-                <AppIcon name="chevronDown" className={`w-4 h-4 text-[var(--glass-text-tertiary)] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {isOpen && (
-                <div className="glass-surface-modal absolute left-0 top-full mt-2 w-72 origin-top-left p-2 animate-fadeIn">
-                    <div className="max-h-[300px] overflow-y-auto custom-scrollbar space-y-1">
-                        {episodes.map(ep => {
-                            const statusColor = ep.status?.visual === 'ready'
-                                ? 'bg-[var(--glass-tone-success-fg)]'
-                                : ep.status?.script === 'ready'
-                                    ? 'bg-[var(--glass-accent-from)]'
-                                    : 'bg-[var(--glass-stroke-strong)]'
-
-                            // 编辑模式
-                            if (editingId === ep.id) {
-                                return (
-                                    <div key={ep.id} className="flex items-center gap-2 p-3 rounded-xl bg-[var(--glass-tone-info-bg)] border border-[var(--glass-stroke-focus)]">
-                                        <div className={`w-2 h-10 rounded-full ${statusColor}`} />
-                                        <input
-                                            type="text"
-                                            value={editingName}
-                                            onChange={(e) => setEditingName(e.target.value)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter' && editingName.trim()) {
-                                                    onRename?.(ep.id, editingName.trim())
-                                                    setEditingId(null)
-                                                } else if (e.key === 'Escape') {
-                                                    setEditingId(null)
-                                                }
-                                            }}
-                                            className="flex-1 px-2 py-1 text-sm border border-[var(--glass-stroke-focus)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--glass-focus-ring-strong)]"
-                                            autoFocus
-                                        />
-                                        <button
-                                            onClick={() => {
-                                                if (editingName.trim()) {
-                                                    onRename?.(ep.id, editingName.trim())
-                                                }
-                                                setEditingId(null)
-                                            }}
-                                            className="w-7 h-7 rounded-lg bg-[var(--glass-accent-from)] text-white hover:bg-[var(--glass-accent-to)] flex items-center justify-center"
-                                        >
-                                            <AppIcon name="check" className="w-4 h-4" />
-                                        </button>
-                                        <button
-                                            onClick={() => setEditingId(null)}
-                                            className="w-7 h-7 rounded-lg bg-[var(--glass-bg-muted)] text-[var(--glass-text-secondary)] hover:bg-[var(--glass-bg-surface-strong)] flex items-center justify-center"
-                                        >
-                                            <AppIcon name="close" className="w-4 h-4" />
-                                        </button>
-                                    </div>
-                                )
-                            }
-
-                            // 删除确认模式
-                            if (deletingId === ep.id) {
-                                return (
-                                    <div key={ep.id} className="flex items-center gap-2 p-3 rounded-xl bg-[var(--glass-tone-danger-bg)] border border-[var(--glass-tone-danger-fg)]/30">
-                                        <div className="flex-1 text-sm font-medium text-[var(--glass-tone-danger-fg)] truncate">
-                                            {t('deleteEpisode')}：{ep.title}
-                                        </div>
-                                        <button
-                                            onClick={() => {
-                                                onDelete?.(ep.id)
-                                                setDeletingId(null)
-                                                setIsOpen(false)
-                                            }}
-                                            className="px-2 py-1 rounded-lg bg-[var(--glass-tone-danger-fg)] text-white text-xs font-medium hover:opacity-90 transition-opacity"
-                                        >
-                                            {t('deleteEpisodeConfirm')}
-                                        </button>
-                                        <button
-                                            onClick={() => setDeletingId(null)}
-                                            className="w-7 h-7 rounded-lg bg-[var(--glass-bg-muted)] text-[var(--glass-text-secondary)] hover:bg-[var(--glass-bg-surface-strong)] flex items-center justify-center"
-                                        >
-                                            <AppIcon name="close" className="w-4 h-4" />
-                                        </button>
-                                    </div>
-                                )
-                            }
-
-                            return (
-                                <div
-                                    key={ep.id}
-                                    className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all ${ep.id === currentId
-                                        ? 'bg-[var(--glass-tone-info-bg)] border border-[var(--glass-stroke-focus)]'
-                                        : 'hover:bg-[var(--glass-bg-muted)] border border-transparent'
-                                        }`}
-                                >
-                                    <button
-                                        onClick={() => { onSelect(ep.id); setIsOpen(false); }}
-                                        className="flex-1 flex items-center gap-3 text-left"
-                                    >
-                                        <div className={`w-2 h-10 rounded-full ${statusColor}`} />
-                                        <div className="flex-1">
-                                            <div className="font-bold text-[var(--glass-text-primary)] text-sm truncate">{ep.title}</div>
-                                            {ep.summary && (
-                                                <div className="text-xs text-[var(--glass-text-tertiary)] truncate">{ep.summary}</div>
-                                            )}
-                                        </div>
-                                        {ep.id === currentId && (
-                                            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--glass-tone-info-bg)] text-[var(--glass-tone-info-fg)]">
-                                                <AppIcon name="checkDot" className="h-2.5 w-2.5" />
-                                            </span>
-                                        )}
-                                    </button>
-                                    {onRename && (
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation()
-                                                setEditingId(ep.id)
-                                                setEditingName(ep.title)
-                                            }}
-                                            className="w-7 h-7 rounded-lg hover:bg-[var(--glass-bg-surface-strong)] flex items-center justify-center text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-secondary)] transition-colors"
-                                            title={t('editEpisodeName')}
-                                        >
-                                            <AppIcon name="edit" className="w-4 h-4" />
-                                        </button>
-                                    )}
-                                    {onDelete && (
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation()
-                                                setDeletingId(ep.id)
-                                            }}
-                                            className="w-7 h-7 rounded-lg hover:bg-[var(--glass-tone-danger-bg)] flex items-center justify-center text-[var(--glass-text-tertiary)] hover:text-[var(--glass-tone-danger-fg)] transition-colors"
-                                            title={t('deleteEpisode')}
-                                        >
-                                            <AppIcon name="trash" className="w-4 h-4" />
-                                        </button>
-                                    )}
-                                </div>
-                            )
-                        })}
-                    </div>
-                    {onAdd && (
-                        <>
-                            <div className="h-px bg-[var(--glass-bg-muted)] my-2 mx-2" />
-                            <button
-                                onClick={() => { onAdd(); setIsOpen(false); }}
-                                className="w-full flex items-center justify-center gap-2 p-2 rounded-xl text-[var(--glass-text-tertiary)] hover:text-[var(--glass-tone-info-fg)] hover:bg-[var(--glass-tone-info-bg)] font-medium text-sm transition-colors"
-                            >
-                                <span className="text-lg">+</span> {t('newEpisode')}
-                            </button>
-                        </>
-                    )}
-                </div>
-            )}
+  return (
+    <div className="relative" ref={menuRef}>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-2 pl-3 pr-2.5 py-2 rounded-lg border border-[var(--glass-stroke-base)] bg-[var(--glass-bg-surface)] hover:border-[var(--glass-stroke-focus)] transition-all"
+      >
+        {/* Project/Episode info */}
+        <div className="flex flex-col items-start min-w-0">
+          <span className="text-[11px] text-[var(--glass-text-tertiary)] leading-none mb-0.5 truncate max-w-[140px]">
+            {projectName}
+          </span>
+          <span className="text-sm font-semibold text-[var(--glass-text-primary)] leading-tight truncate max-w-[140px]">
+            {currentEp.title}
+          </span>
         </div>
-    )
+        <AppIcon
+          name="chevronDown"
+          className={`w-4 h-4 text-[var(--glass-text-tertiary)] transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {isOpen && (
+        <div className="glass-surface-modal absolute left-0 top-full mt-2 w-72 p-2 z-50 animate-fade-in">
+          <div className="max-h-[280px] overflow-y-auto space-y-0.5">
+            {episodes.map(ep => {
+              const statusDot =
+                ep.status?.visual === 'ready' ? 'bg-[var(--glass-tone-success-fg)]'
+                  : ep.status?.script === 'ready' ? 'bg-[var(--glass-accent-from)]'
+                    : 'bg-[var(--glass-stroke-strong)]'
+
+              if (editingId === ep.id) {
+                return (
+                  <div key={ep.id} className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--glass-tone-info-bg)] border border-[var(--glass-stroke-focus)]">
+                    <input
+                      type="text"
+                      value={editingName}
+                      onChange={(e) => setEditingName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && editingName.trim()) {
+                          onRename?.(ep.id, editingName.trim())
+                          setEditingId(null)
+                        } else if (e.key === 'Escape') {
+                          setEditingId(null)
+                        }
+                      }}
+                      className="flex-1 px-2 py-1 text-sm glass-input-base"
+                      autoFocus
+                    />
+                    <button
+                      onClick={() => { if (editingName.trim()) onRename?.(ep.id, editingName.trim()); setEditingId(null) }}
+                      className="w-7 h-7 rounded-md bg-[var(--glass-accent-from)] text-white flex items-center justify-center"
+                    >
+                      <AppIcon name="check" className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => setEditingId(null)}
+                      className="w-7 h-7 rounded-md bg-[var(--glass-bg-muted)] text-[var(--glass-text-secondary)] flex items-center justify-center"
+                    >
+                      <AppIcon name="close" className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )
+              }
+
+              if (deletingId === ep.id) {
+                return (
+                  <div key={ep.id} className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--glass-tone-danger-bg)] border border-[var(--glass-tone-danger-fg)]/25">
+                    <div className="flex-1 text-sm font-medium text-[var(--glass-tone-danger-fg)] truncate">
+                      {t('deleteEpisode')}：{ep.title}
+                    </div>
+                    <button
+                      onClick={() => { onDelete?.(ep.id); setDeletingId(null); setIsOpen(false) }}
+                      className="px-2 py-1 rounded-md bg-[var(--glass-tone-danger-fg)] text-white text-xs font-medium"
+                    >
+                      {t('deleteEpisodeConfirm')}
+                    </button>
+                    <button onClick={() => setDeletingId(null)} className="w-7 h-7 rounded-md bg-[var(--glass-bg-muted)] text-[var(--glass-text-secondary)] flex items-center justify-center">
+                      <AppIcon name="close" className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )
+              }
+
+              return (
+                <div
+                  key={ep.id}
+                  className={`flex items-center gap-2 p-2.5 rounded-lg transition-all group ${ep.id === currentId
+                    ? 'bg-[var(--glass-accent-from)]/[0.08] border border-[var(--glass-stroke-focus)]'
+                    : 'hover:bg-[var(--glass-bg-muted)] border border-transparent'
+                    }`}
+                >
+                  <button
+                    onClick={() => { onSelect(ep.id); setIsOpen(false) }}
+                    className="flex-1 flex items-center gap-2.5 text-left"
+                  >
+                    <span className={`w-1.5 h-8 rounded-full flex-shrink-0 ${statusDot}`} />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold text-[var(--glass-text-primary)] truncate">{ep.title}</div>
+                      {ep.summary && (
+                        <div className="text-xs text-[var(--glass-text-tertiary)] truncate mt-0.5">{ep.summary}</div>
+                      )}
+                    </div>
+                    {ep.id === currentId && (
+                      <AppIcon name="check" className="w-3.5 h-3.5 text-[var(--glass-accent-from)] flex-shrink-0" />
+                    )}
+                  </button>
+
+                  <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    {onRename && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setEditingId(ep.id); setEditingName(ep.title) }}
+                        className="w-6 h-6 rounded flex items-center justify-center text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-secondary)] hover:bg-[var(--glass-ghost-hover-bg)]"
+                      >
+                        <AppIcon name="edit" className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setDeletingId(ep.id) }}
+                        className="w-6 h-6 rounded flex items-center justify-center text-[var(--glass-text-tertiary)] hover:text-[var(--glass-tone-danger-fg)] hover:bg-[var(--glass-tone-danger-bg)]"
+                      >
+                        <AppIcon name="trash" className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {onAdd && (
+            <>
+              <div className="h-px bg-[var(--glass-stroke-soft)] my-1.5" />
+              <button
+                onClick={() => { onAdd(); setIsOpen(false) }}
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[var(--glass-text-tertiary)] hover:text-[var(--glass-accent-from)] hover:bg-[var(--glass-accent-from)]/[0.06] text-sm font-medium transition-all"
+              >
+                <AppIcon name="plus" className="w-4 h-4" />
+                {t('newEpisode')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default CapsuleNav

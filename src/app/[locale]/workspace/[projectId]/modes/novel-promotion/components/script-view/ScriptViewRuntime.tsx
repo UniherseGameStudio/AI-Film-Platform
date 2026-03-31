@@ -411,7 +411,7 @@ export default function ScriptView({
   const missingAssetsCount = charsWithoutImage.length + locationsWithoutImage.length + propsWithoutImage.length
 
   return (
-    <div className="w-full grid grid-cols-12 gap-6 min-h-[400px] lg:h-[calc(100vh-180px)] animate-fadeIn">
+    <div className="w-full grid grid-cols-12 gap-6 min-h-[400px] lg:h-[calc(100vh-120px)] animate-fadeIn">
       <ScriptViewScriptPanel
         clips={clips}
         selectedClipId={selectedClipId}

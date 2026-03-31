@@ -6,7 +6,7 @@ import JSZip from 'jszip'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
-import Navbar from '@/components/Navbar'
+import AppShell from '@/components/AppShell'
 import { FolderSidebar } from './components/FolderSidebar'
 import { AssetGrid } from './components/AssetGrid'
 import { CharacterCreationModal, LocationCreationModal, PropCreationModal, CharacterEditModal, LocationEditModal, PropEditModal } from '@/components/shared/assets'
@@ -439,8 +439,7 @@ export default function AssetHubPage() {
     }
 
     return (
-        <div className="glass-page min-h-screen">
-            <Navbar />
+        <AppShell>
             <div className="max-w-7xl mx-auto px-4 py-6">
                 {/* 页面标题 */}
                 <div className="mb-6">
@@ -643,6 +642,6 @@ export default function AssetHubPage() {
                     onSelect={handleVoiceSelect}
                 />
             )}
-        </div>
+        </AppShell>
     )
 }

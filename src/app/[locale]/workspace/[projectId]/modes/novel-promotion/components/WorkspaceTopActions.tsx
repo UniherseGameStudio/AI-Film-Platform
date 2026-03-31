@@ -25,16 +25,12 @@ export default function WorkspaceTopActions({
   const { showToast } = useToast()
 
   const handleRefreshClick = useCallback(async () => {
-    if (isRefreshing) {
-      return
-    }
-
+    if (isRefreshing) return
     try {
       setIsRefreshing(true)
       await Promise.resolve(onRefresh())
       showToast(refreshTitle, 'success', 2400)
     } catch (error) {
-      // 显式记录错误，保持“显式失败”原则，但不打断用户操作
       // eslint-disable-next-line no-console
       console.error('[WorkspaceTopActions] 刷新失败', error)
     } finally {
@@ -43,30 +39,30 @@ export default function WorkspaceTopActions({
   }, [isRefreshing, onRefresh, refreshTitle, showToast])
 
   return (
-    <div className="fixed top-24 right-6 z-40 flex gap-3">
+    <div className="flex items-center gap-1.5">
       <button
         onClick={onOpenAssetLibrary}
-        className="glass-btn-base glass-btn-secondary flex items-center gap-2 px-4 py-3 rounded-3xl text-[var(--glass-text-primary)]"
+        className="glass-btn-base glass-btn-soft flex items-center gap-1.5 px-3 py-1.5 text-sm"
+        title={assetLibraryLabel}
       >
-        <AppIcon name="package" className="h-5 w-5" />
-        <span className="font-semibold text-sm hidden md:inline tracking-[0.01em]">{assetLibraryLabel}</span>
+        <AppIcon name="package" className="h-4 w-4" />
+        <span className="hidden lg:inline font-medium">{assetLibraryLabel}</span>
       </button>
       <button
         onClick={onOpenSettings}
-        className="glass-btn-base glass-btn-secondary flex items-center gap-2 px-4 py-3 rounded-3xl text-[var(--glass-text-primary)]"
+        className="glass-btn-base glass-btn-soft flex items-center gap-1.5 px-3 py-1.5 text-sm"
+        title={settingsLabel}
       >
-        <AppIcon name="settingsHexMinor" className="h-5 w-5" />
-        <span className="font-semibold text-sm hidden md:inline tracking-[0.01em]">{settingsLabel}</span>
+        <AppIcon name="settingsHexMinor" className="h-4 w-4" />
+        <span className="hidden lg:inline font-medium">{settingsLabel}</span>
       </button>
       <button
         onClick={handleRefreshClick}
-        className={`glass-btn-base glass-btn-secondary flex items-center gap-2 px-4 py-3 rounded-3xl text-[var(--glass-text-primary)] ${
-          isRefreshing ? 'opacity-60 cursor-wait' : ''
-        }`}
+        className={`glass-btn-base glass-btn-ghost p-2 rounded-lg ${isRefreshing ? 'opacity-60 cursor-wait' : ''}`}
         title={refreshTitle}
         disabled={isRefreshing}
       >
-        <AppIcon name="refresh" className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
+        <AppIcon name="refresh" className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
       </button>
     </div>
   )

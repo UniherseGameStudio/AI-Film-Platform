@@ -7,8 +7,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
-import Navbar from '@/components/Navbar'
-import { AppIcon, IconGradientDefs } from '@/components/ui/icons'
+import AppShell from '@/components/AppShell'
+import { AppIcon } from '@/components/ui/icons'
 import { RatioSelector, StyleSelector } from '@/components/selectors/RatioStyleSelectors'
 import { ART_STYLES, VIDEO_RATIOS } from '@/lib/constants'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -174,15 +174,16 @@ export default function HomePage() {
 
   if (status === 'loading' || !session) {
     return (
-      <div className="glass-page min-h-screen flex items-center justify-center">
-        <div className="text-[var(--glass-text-secondary)]">{tc('loading')}</div>
-      </div>
+      <AppShell>
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="text-[var(--glass-text-secondary)]">{tc('loading')}</div>
+        </div>
+      </AppShell>
     )
   }
 
   return (
-    <div className="glass-page min-h-screen">
-      <Navbar />
+    <AppShell>
 
       {/* 自定义呼吸动画 */}
       <style>{`
@@ -206,7 +207,7 @@ export default function HomePage() {
         }
       `}</style>
 
-      <main className="flex flex-col items-center pt-[16vh] pb-12 px-4 max-w-3xl mx-auto w-full">
+      <main className="flex flex-col items-center pt-[12vh] pb-12 px-4 max-w-3xl mx-auto w-full">
         <div className="mb-6 text-center">
           <h1 className="text-3xl font-bold text-[var(--glass-text-primary)] mb-2">
             ✨ {t('title')}
@@ -219,7 +220,7 @@ export default function HomePage() {
           <div
             className="absolute -inset-10 rounded-[48px] pointer-events-none"
             style={{
-              background: 'radial-gradient(ellipse 80% 60% at 30% 40%, rgba(6, 182, 212, 0.4), transparent 70%)',
+              background: 'radial-gradient(ellipse 80% 60% at 30% 40%, rgba(13, 148, 136, 0.4), transparent 70%)',
               animation: 'breathe-drift-1 8s ease-in-out infinite',
               filter: 'blur(30px)',
             }}
@@ -227,7 +228,7 @@ export default function HomePage() {
           <div
             className="absolute -inset-10 rounded-[48px] pointer-events-none"
             style={{
-              background: 'radial-gradient(ellipse 70% 80% at 70% 60%, rgba(139, 92, 246, 0.35), transparent 70%)',
+              background: 'radial-gradient(ellipse 70% 80% at 70% 60%, rgba(16, 185, 129, 0.3), transparent 70%)',
               animation: 'breathe-drift-2 10s ease-in-out infinite',
               filter: 'blur(35px)',
             }}
@@ -235,7 +236,7 @@ export default function HomePage() {
           <div
             className="absolute -inset-12 rounded-[56px] pointer-events-none"
             style={{
-              background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(59, 130, 246, 0.3), transparent 70%)',
+              background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(20, 184, 166, 0.25), transparent 70%)',
               animation: 'breathe-drift-3 12s ease-in-out infinite',
               filter: 'blur(40px)',
             }}
@@ -319,43 +320,36 @@ export default function HomePage() {
                 href={{ pathname: `/workspace/${project.id}` }}
                 className="glass-surface cursor-pointer group hover:border-[var(--glass-tone-info-fg)]/40 transition-all duration-300 overflow-hidden relative block"
               >
-                <div className="absolute inset-0 rounded-[inherit] bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[var(--glass-accent-from)] to-[var(--glass-accent-to)] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="p-5 relative z-10">
                   <h3 className="text-sm font-bold text-[var(--glass-text-primary)] mb-2 group-hover:text-[var(--glass-tone-info-fg)] transition-colors line-clamp-1">
                     {project.name}
                   </h3>
                   {(project.description || project.stats?.firstEpisodePreview) && (
-                    <div className="flex items-start gap-2 mb-3">
-                      <AppIcon name="fileText" className="w-3.5 h-3.5 text-[var(--glass-text-tertiary)] mt-0.5 flex-shrink-0" />
-                      <p className="text-xs text-[var(--glass-text-secondary)] line-clamp-2 leading-relaxed">
-                        {project.description || project.stats?.firstEpisodePreview}
-                      </p>
-                    </div>
+                    <p className="text-xs text-[var(--glass-text-secondary)] line-clamp-2 leading-relaxed mb-3">
+                      {project.description || project.stats?.firstEpisodePreview}
+                    </p>
                   )}
                   {project.stats && (project.stats.episodes > 0 || project.stats.images > 0 || project.stats.videos > 0) && (
-                    <div className="flex items-center gap-2 mb-3">
-                      <IconGradientDefs className="w-0 h-0 absolute" aria-hidden="true" />
-                      <AppIcon name="statsBarGradient" className="w-4 h-4 flex-shrink-0" />
-                      <div className="flex items-center gap-3 text-sm font-semibold bg-gradient-to-r from-blue-500 to-cyan-500 bg-clip-text text-transparent">
-                        {project.stats.episodes > 0 && (
-                          <span className="flex items-center gap-1">
-                            <AppIcon name="statsEpisodeGradient" className="w-3.5 h-3.5" />
-                            {project.stats.episodes}
-                          </span>
-                        )}
-                        {project.stats.images > 0 && (
-                          <span className="flex items-center gap-1">
-                            <AppIcon name="statsImageGradient" className="w-3.5 h-3.5" />
-                            {project.stats.images}
-                          </span>
-                        )}
-                        {project.stats.videos > 0 && (
-                          <span className="flex items-center gap-1">
-                            <AppIcon name="statsVideoGradient" className="w-3.5 h-3.5" />
-                            {project.stats.videos}
-                          </span>
-                        )}
-                      </div>
+                    <div className="flex items-center gap-1.5 flex-wrap mb-3">
+                      {project.stats.episodes > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--glass-tone-info-bg)] text-[var(--glass-tone-info-fg)]">
+                          <AppIcon name="film" className="w-2.5 h-2.5" />
+                          {project.stats.episodes}
+                        </span>
+                      )}
+                      {project.stats.images > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--glass-tone-success-bg)] text-[var(--glass-tone-success-fg)]">
+                          <AppIcon name="image" className="w-2.5 h-2.5" />
+                          {project.stats.images}
+                        </span>
+                      )}
+                      {project.stats.videos > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--glass-tone-warning-bg)] text-[var(--glass-tone-warning-fg)]">
+                          <AppIcon name="video" className="w-2.5 h-2.5" />
+                          {project.stats.videos}
+                        </span>
+                      )}
                     </div>
                   )}
                   <div className="flex items-center gap-1 text-[10px] text-[var(--glass-text-tertiary)]">
@@ -368,6 +362,6 @@ export default function HomePage() {
           </div>
         )}
       </section>
-    </div>
+    </AppShell>
   )
 }
