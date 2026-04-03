@@ -4,6 +4,7 @@ import { useState } from "react"
 import { signIn } from "next-auth/react"
 import { useTranslations } from 'next-intl'
 import LandingNav from "@/components/LandingNav"
+import { AppIcon } from '@/components/ui/icons'
 import { Link, useRouter } from '@/i18n/navigation'
 import { buildAuthenticatedHomeTarget } from '@/lib/home/default-route'
 
@@ -51,10 +52,7 @@ export default function SignIn() {
           {/* Logo mark */}
           <div className="flex justify-center mb-8">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--glass-accent-from)] to-[var(--glass-accent-to)] flex items-center justify-center shadow-lg">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                <polygon points="12,2 22,8 22,16 12,22 2,16 2,8" stroke="white" strokeWidth="2" fill="none" strokeLinejoin="round"/>
-                <line x1="12" y1="2" x2="12" y2="22" stroke="white" strokeWidth="1.5" strokeOpacity="0.6"/>
-              </svg>
+              <AppIcon name="appLogo" className="w-[22px] h-[22px] text-white" />
             </div>
           </div>
 

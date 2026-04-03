@@ -2,9 +2,9 @@
 
 import { useSession } from 'next-auth/react'
 import { useTranslations } from 'next-intl'
-import { Sun, Moon, ChevronLeft, ChevronRight } from 'lucide-react'
 import LanguageSwitcher from './LanguageSwitcher'
 import { AppIcon } from '@/components/ui/icons'
+
 import UpdateNoticeModal from './UpdateNoticeModal'
 import { useGithubReleaseUpdate } from '@/hooks/common/useGithubReleaseUpdate'
 import { useTheme } from '@/components/ThemeProvider'
@@ -53,12 +53,7 @@ export default function Navbar() {
         {/* Logo */}
         <div className={`flex items-center h-16 px-4 border-b border-[var(--glass-stroke-soft)] flex-shrink-0 ${collapsed ? 'justify-center' : 'gap-3'}`}>
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--glass-accent-from)] to-[var(--glass-accent-to)] flex items-center justify-center flex-shrink-0">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-              <polygon points="12,2 22,8 22,16 12,22 2,16 2,8" stroke="white" strokeWidth="2.2" fill="none" strokeLinejoin="round"/>
-              <line x1="12" y1="2" x2="12" y2="22" stroke="white" strokeWidth="1.6" strokeOpacity="0.7"/>
-              <line x1="2" y1="8" x2="22" y2="16" stroke="white" strokeWidth="1.2" strokeOpacity="0.4"/>
-              <line x1="22" y1="8" x2="2" y2="16" stroke="white" strokeWidth="1.2" strokeOpacity="0.4"/>
-            </svg>
+            <AppIcon name="appLogo" className="w-[17px] h-[17px] text-white" />
           </div>
           {!collapsed && (
             <div className="flex flex-col min-w-0">
@@ -152,7 +147,7 @@ export default function Navbar() {
             onClick={toggleTheme}
             className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-secondary)] hover:bg-[var(--glass-ghost-hover-bg)] transition-all w-full ${collapsed ? 'justify-center px-2' : ''}`}
           >
-            {resolvedTheme === 'dark' ? <Sun className="h-4 w-4 flex-shrink-0" /> : <Moon className="h-4 w-4 flex-shrink-0" />}
+            {resolvedTheme === 'dark' ? <AppIcon name="sun" className="h-4 w-4 flex-shrink-0" /> : <AppIcon name="moon" className="h-4 w-4 flex-shrink-0" />}
             {!collapsed && <span className="text-xs">{resolvedTheme === 'dark' ? 'Light' : 'Dark'}</span>}
           </button>
 
@@ -161,7 +156,7 @@ export default function Navbar() {
             onClick={toggle}
             className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[var(--glass-text-tertiary)] hover:text-[var(--glass-text-secondary)] hover:bg-[var(--glass-ghost-hover-bg)] transition-all w-full ${collapsed ? 'justify-center px-2' : ''}`}
           >
-            {collapsed ? <ChevronRight className="h-4 w-4 flex-shrink-0" /> : <ChevronLeft className="h-4 w-4 flex-shrink-0" />}
+            {collapsed ? <AppIcon name="chevronRight" className="h-4 w-4 flex-shrink-0" /> : <AppIcon name="chevronLeft" className="h-4 w-4 flex-shrink-0" />}
             {!collapsed && <span className="text-xs">Collapse</span>}
           </button>
         </div>

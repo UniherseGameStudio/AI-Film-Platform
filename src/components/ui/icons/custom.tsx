@@ -730,3 +730,13 @@ export const customIcons = {
   alertOutline: CustomIcon097,
   infoCircle: CustomIcon098,
 } as const
+
+// App logo icon (hexagon with internal lines)
+const AppLogoIconNode: IconNode = [
+  ['polygon', { points: '12,2 22,8 22,16 12,22 2,16 2,8', stroke: 'currentColor', strokeWidth: '2.2', fill: 'none', strokeLinejoin: 'round' }],
+  ['line', { x1: '12', y1: '2', x2: '12', y2: '22', stroke: 'currentColor', strokeWidth: '1.6', strokeOpacity: '0.7' }],
+  ['line', { x1: '2', y1: '8', x2: '22', y2: '16', stroke: 'currentColor', strokeWidth: '1.2', strokeOpacity: '0.4' }],
+  ['line', { x1: '22', y1: '8', x2: '2', y2: '16', stroke: 'currentColor', strokeWidth: '1.2', strokeOpacity: '0.4' }],
+]
+const AppLogoIconBase = createLucideIcon('AppLogoIcon', AppLogoIconNode)
+export const AppLogoIcon: CustomIconComponent = AppLogoIconBase

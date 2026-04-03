@@ -3,6 +3,8 @@ import {
   ArrowDownCircle,
   ArrowRight,
   AudioLines,
+  Moon,
+  Sun,
   BadgeCheck,
   BarChart3,
   BookOpen,
@@ -73,10 +75,13 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { customIcons } from './custom'
+import { customIcons, AppLogoIcon } from './custom'
 
 export const iconRegistry = {
   ...customIcons,
+  sun: Sun,
+  moon: Moon,
+  appLogo: AppLogoIcon,
   globe: Globe,
   folderHeart: FolderHeart,
   unplug: Unplug,
